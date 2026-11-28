@@ -218,12 +218,13 @@ onBeforeUnmount(() => {
     @click="scrollTop"
   >↑</button>
 
+  <Transition name="modal">
   <div
     v-if="selected"
     class="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
     @click.self="selected = null"
   >
-    <div class="max-h-[92dvh] w-full max-w-[420px] overflow-y-auto rounded-t-2xl bg-[#151f2e] p-4 sm:rounded-2xl">
+    <div class="modal-panel max-h-[92dvh] w-full max-w-[420px] overflow-y-auto rounded-t-2xl bg-[#151f2e] p-4 sm:rounded-2xl">
       <div class="mb-3 flex items-start justify-between gap-3">
         <h3 class="text-lg leading-snug font-bold text-[#e7eef5]">{{ selected.title }}</h3>
         <button
@@ -247,12 +248,12 @@ onBeforeUnmount(() => {
         </span>
       </div>
       <a
-        v-if="selected.source"
-        :href="selected.source"
+        :href="`https://www.google.com/search?q=${encodeURIComponent(selected.title)}`"
         target="_blank"
         rel="noopener"
         class="mt-4 block rounded-md bg-[#3db4f2] py-3 text-center text-[15px] font-bold text-[#0b1622]"
-      >封面來源</a>
+      >搜尋</a>
     </div>
   </div>
+  </Transition>
 </template>
