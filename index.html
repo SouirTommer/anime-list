@@ -1,42 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Anime 追番清單</title>
-<meta name="description" content="2024–2026 新番追番清單，附封面圖、季度與評級，可搜尋查閱。">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header>
-  <h1>Anime 追番清單</h1>
-  <p class="sub">2024–2026 新番 · 附封面圖查閱 · 資料來源：Google 試算表「Anime」</p>
-  <div class="stats" id="stats"></div>
-  <div class="legend">
-    <span class="badge r-boom">夯爆了</span>
-    <span class="badge r-top">頂級</span>
-    <span class="badge r-human">人上人</span>
-    <span class="badge r-npc">NPC</span>
-    <span class="legend-note">評級跟試算表底色：橙＝夯爆了、黃＝頂級、粗體＝人上人、其餘＝NPC</span>
-  </div>
-</header>
-<section class="controls">
-  <input id="q" type="search" placeholder="搜尋片名…" autocomplete="off">
-  <select id="fSeason"><option value="">全部季度</option></select>
-  <select id="fRating">
-    <option value="">全部評級</option>
-    <option>夯爆了</option><option>頂級</option><option>人上人</option><option>NPC</option>
-  </select>
-  <select id="sort">
-    <option value="season">排序：季度</option>
-    <option value="rating">排序：評級（高→低）</option>
-    <option value="title">排序：片名</option>
-  </select>
-</section>
-<p id="count"></p>
-<main id="grid" class="grid"></main>
-<footer><p>封面圖來自公開來源，版權屬原權利人；如有失效會自動顯示文字封面。更新試算表後重新產生 data.js 即可同步。</p></footer>
-<script src="data.js"></script>
-<script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="2024–2026 新番追番清單，附封面圖、季度與評級，可搜尋查閱。" />
+    <title>Anime 追番清單</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

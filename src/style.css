@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #111418;
+  color: #eef1f4;
+  font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", sans-serif;
+}
