@@ -24,6 +24,7 @@ const ratingDot: Record<string, string> = {
         v-if="props.item.cover && !imgError"
         :src="props.item.cover"
         :alt="`${props.item.title} 封面`"
+        referrerpolicy="no-referrer"
         :loading="props.eager ? 'eager' : 'lazy'"
         :fetchpriority="props.eager ? 'high' : 'auto'"
         :class="[

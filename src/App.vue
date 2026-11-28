@@ -256,6 +256,7 @@ onBeforeUnmount(() => {
       </div>
       <img
         v-if="selected.cover"
+        referrerpolicy="no-referrer"
         :src="selected.cover"
         :alt="`${selected.title} 封面`"
         class="mx-auto aspect-[2/3] w-full max-w-[300px] rounded-md object-cover"
