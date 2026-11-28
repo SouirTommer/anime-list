@@ -43,10 +43,10 @@ function scrollSeasons(dir: number) {
   seasonNav.value?.scrollBy({ left: dir * 220, behavior: 'smooth' })
 }
 
-function centerActiveSeason() {
+function centerActiveSeason(instant = false) {
   const el = seasonNav.value
   const active = el?.querySelector<HTMLElement>('[data-active="true"]')
-  active?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+  active?.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
 }
 
 watch(seasonFilter, () => nextTick(centerActiveSeason))
@@ -58,24 +58,30 @@ const ratingDot: Record<string, string> = {
   'NPC': 'bg-[#5b728c]',
 }
 
+const searching = computed(() => query.value.trim().length > 0)
+
+const baseList = computed(() => {
+  const q = query.value.trim()
+  return animeList.filter((x) => (q ? x.title.includes(q) : x.season === seasonFilter.value))
+})
+
 const stats = computed(() => {
   const byRating = new Map<Rating, number>()
-  for (const item of animeList) byRating.set(item.rating, (byRating.get(item.rating) ?? 0) + 1)
+  for (const item of baseList.value) byRating.set(item.rating, (byRating.get(item.rating) ?? 0) + 1)
   return ratings.map((r) => ({ rating: r, count: byRating.get(r) ?? 0 }))
 })
 
 const filtered = computed(() => {
-  const q = query.value.trim()
-  const list = animeList.filter(
-    (x) =>
-      (!q || x.title.includes(q)) &&
-      x.season === seasonFilter.value &&
-      (!ratingFilter.value || x.rating === ratingFilter.value),
-  )
+  const list = baseList.value.filter((x) => !ratingFilter.value || x.rating === ratingFilter.value)
   const sorted = [...list]
   sorted.sort((a, b) => ratingOrder[a.rating] - ratingOrder[b.rating] || a.title.localeCompare(b.title, 'zh-Hant'))
   return sorted
 })
+
+function clearFilters() {
+  query.value = ''
+  ratingFilter.value = ''
+}
 
 function toggleRating(r: string) {
   ratingFilter.value = ratingFilter.value === r ? '' : r
@@ -97,7 +103,7 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKey)
   nextTick(() => {
-    centerActiveSeason()
+    centerActiveSeason(true)
     updateSeasonNav()
   })
 })
@@ -116,7 +122,7 @@ onBeforeUnmount(() => {
         <input
           v-model="query"
           type="search"
-          placeholder="搜尋本季片名…"
+          placeholder="搜尋片名…"
           autocomplete="off"
           class="ml-auto min-h-10 w-full max-w-[260px] rounded-md bg-[#151f2e] px-3 text-sm text-[#e7eef5] placeholder:text-[#5b728c] focus:outline-2 focus:outline-[#3db4f2]"
         />
@@ -186,13 +192,20 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="mt-6 mb-3 flex items-baseline gap-2">
-        <h2 class="text-xl font-bold text-[#e7eef5]">{{ seasonFilter }}</h2>
+        <h2 class="text-xl font-bold text-[#e7eef5]">{{ searching ? `搜尋「${query.trim()}」` : seasonFilter }}</h2>
         <span class="text-sm text-[#5b728c]">{{ filtered.length }} 項</span>
       </div>
 
       <main class="mb-10 grid grid-cols-3 gap-x-3 gap-y-5 min-[700px]:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] min-[700px]:gap-x-4">
         <AnimeCard v-for="item in filtered" :key="`${item.season}-${item.title}`" :item="item" @select="selected = $event" />
-        <p v-if="filtered.length === 0" class="col-span-full py-10 text-center text-[#8ba0b5]">本季沒有符合的項目。</p>
+        <div v-if="filtered.length === 0" class="col-span-full py-10 text-center">
+          <p class="text-[#8ba0b5]">沒有符合的項目。</p>
+          <button
+            type="button"
+            class="mt-3 rounded-md bg-[#3db4f2] px-4 py-2 text-sm font-bold text-[#0b1622]"
+            @click="clearFilters"
+          >清除篩選</button>
+        </div>
       </main>
 
       <footer class="border-t border-[#151f2e] pt-3 pb-8 text-[13px] text-[#5b728c]">
