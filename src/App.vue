@@ -208,9 +208,6 @@ onBeforeUnmount(() => {
         </div>
       </main>
 
-      <footer class="border-t border-[#151f2e] pt-3 pb-8 text-[13px] text-[#5b728c]">
-        <p>資料來源：Google 試算表「Anime」· 評級跟試算表底色：橙＝夯爆了、黃＝頂級、粗體＝人上人、其餘＝NPC。封面圖來自公開來源，版權屬原權利人。</p>
-      </footer>
     </div>
   </div>
 
