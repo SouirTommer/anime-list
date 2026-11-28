@@ -41,7 +41,7 @@ const ratingDot: Record<string, string> = {
         {{ props.item.title }}
       </div>
     </div>
-    <h3 class="mt-2 line-clamp-2 min-h-[2.5em] text-[13px] leading-snug font-medium text-[#e7eef5] group-hover:text-[#3db4f2] sm:text-sm">
+    <h3 class="mt-2 min-h-[2.5em] text-[13px] leading-snug font-medium text-[#e7eef5] group-hover:text-[#3db4f2] sm:text-sm">
       {{ props.item.title }}
     </h3>
     <p class="mt-1 flex items-center gap-1.5 text-xs whitespace-nowrap text-[#8ba0b5]">

@@ -528,7 +528,7 @@ export const animeList: AnimeItem[] = [
     "title": "攻殼機動隊THE GHOST IN THE SHELL",
     "season": "26年7月",
     "rating": "頂級",
-    "cover": "https://livedoor.blogimg.jp/love120331/imgs/2/7/27824ff9-s.jpg",
+    "cover": "https://cms.theghostintheshell.jp/app/uploads/2025/04/TGITS_teaservisual2-scaled.jpg",
   },
   {
     "title": "靠死亡遊戲混飯吃。",
@@ -600,6 +600,6 @@ export const animeList: AnimeItem[] = [
     "title": "電馭叛客：邊緣行者2 (拉完了)",
     "season": "26年10月",
     "rating": "NPC",
-    "cover": "https://www.japaholic.com/storage/files/article_images/ODcyMDIyMTAzMTIzNDkwNTE5.jpg",
+    "cover": "https://press.cdn.cdpr.app/news/1cbc69b4332805524cddcdc9fb3987cb_q90_1024x576.png",
   }
 ]
