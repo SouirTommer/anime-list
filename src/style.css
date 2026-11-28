@@ -5,11 +5,7 @@ html {
 }
 
 body {
-  background: #f6f1e7;
-  color: #1a1a1a;
-  font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", sans-serif;
-}
-
-.font-serif-tc {
-  font-family: "Noto Serif TC", "Songti TC", serif;
+  background: #0b1622;
+  color: #e7eef5;
+  font-family: Roboto, system-ui, -apple-system, "Noto Sans TC", "PingFang TC", sans-serif;
 }
