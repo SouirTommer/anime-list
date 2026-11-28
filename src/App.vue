@@ -5,7 +5,14 @@ import { animeList, type AnimeItem, type Rating } from './data/anime'
 
 const ratingOrder: Record<Rating, number> = { '夯爆了': 0, '頂級': 1, '人上人': 2, 'NPC': 3 }
 const ratings = Object.keys(ratingOrder) as Rating[]
-const seasons = [...new Set(animeList.map((x) => x.season))]
+const seasons = [...new Set(animeList.map((x) => x.season))].sort((a, b) => {
+  if (a === '補番') return 1
+  if (b === '補番') return -1
+  const pa = a.match(/^(\d+)年(\d+)月$/)
+  const pb = b.match(/^(\d+)年(\d+)月$/)
+  if (!pa || !pb) return 0
+  return Number(pa[1]) - Number(pb[1]) || Number(pa[2]) - Number(pb[2])
+})
 
 function currentSeason(): string {
   const now = new Date()

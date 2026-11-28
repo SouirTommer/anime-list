@@ -42,9 +42,10 @@ const ratingDot: Record<string, string> = {
     <h3 class="mt-2 line-clamp-2 min-h-[2.5em] text-[13px] leading-snug font-medium text-[#e7eef5] group-hover:text-[#3db4f2] sm:text-sm">
       {{ props.item.title }}
     </h3>
-    <p class="mt-1 flex items-center gap-1.5 text-xs text-[#8ba0b5]">
-      <span :class="['inline-block h-2 w-2 rounded-full', ratingDot[props.item.rating]]" />
-      {{ props.item.rating }} · {{ props.item.season }}
+    <p class="mt-1 flex items-center gap-1.5 text-xs whitespace-nowrap text-[#8ba0b5]">
+      <span :class="['inline-block h-2 w-2 shrink-0 rounded-full', ratingDot[props.item.rating]]" />
+      {{ props.item.rating }}
     </p>
+    <p class="mt-0.5 text-xs whitespace-nowrap text-[#5b728c]">{{ props.item.season }}</p>
   </article>
 </template>
