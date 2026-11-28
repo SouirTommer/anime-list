@@ -126,7 +126,7 @@ export const animeList: AnimeItem[] = [
     "title": "小林家的龍女僕 劇場版",
     "season": "補番",
     "rating": "頂級",
-    "cover": "https://www.baohu.cc/wp-content/uploads/2026/03/20260309fv7h7.png",
+    "cover": "https://lain.bgm.tv/r/400/pic/cover/l/f1/22/514353_21EQD.jpg",
   },
   {
     "title": "歡迎來到實力至上主義的教室 3rd Season",
@@ -138,7 +138,7 @@ export const animeList: AnimeItem[] = [
     "title": "我的英雄學院 第七季",
     "season": "24年4月",
     "rating": "頂級",
-    "cover": "https://cdn.displate.com/artwork/857x1200/2025-02-27/ce1e840bc89461d4351769b68609f162_585ba0ec12bb50da043e99f1c1304be7.jpg",
+    "cover": "https://collabo-cafe.com/wp-content/uploads/a11b4bb3ba448d1fa402ac3dc62cc91f-925.jpg",
   },
   {
     "title": "我獨自升級",
