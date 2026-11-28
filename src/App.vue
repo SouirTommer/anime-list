@@ -26,7 +26,6 @@ function currentSeason(): string {
 const query = ref('')
 const seasonFilter = ref(currentSeason())
 const ratingFilter = ref('')
-const sortBy = ref<'rating' | 'title'>('rating')
 const selected = ref<AnimeItem | null>(null)
 const showTop = ref(false)
 
@@ -52,11 +51,7 @@ const filtered = computed(() => {
       (!ratingFilter.value || x.rating === ratingFilter.value),
   )
   const sorted = [...list]
-  if (sortBy.value === 'title') {
-    sorted.sort((a, b) => a.title.localeCompare(b.title, 'zh-Hant'))
-  } else {
-    sorted.sort((a, b) => ratingOrder[a.rating] - ratingOrder[b.rating] || a.title.localeCompare(b.title, 'zh-Hant'))
-  }
+  sorted.sort((a, b) => ratingOrder[a.rating] - ratingOrder[b.rating] || a.title.localeCompare(b.title, 'zh-Hant'))
   return sorted
 })
 
@@ -138,14 +133,6 @@ onBeforeUnmount(() => {
           <span :class="['inline-block h-2 w-2 rounded-full', ratingDot[s.rating]]" />
           {{ s.rating }} {{ s.count }}
         </button>
-        <select
-          v-model="sortBy"
-          class="ml-auto min-h-8 rounded-md bg-[#151f2e] px-2 text-[13px] text-[#8ba0b5]"
-          aria-label="排序"
-        >
-          <option value="rating">評級排序</option>
-          <option value="title">片名排序</option>
-        </select>
       </div>
 
       <div class="mt-6 mb-3 flex items-baseline gap-2">
