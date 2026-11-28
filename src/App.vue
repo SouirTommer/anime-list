@@ -117,12 +117,11 @@ onBeforeUnmount(() => {
   <div class="min-h-dvh">
     <header class="sticky top-0 z-30 bg-[#0b1622]/95 backdrop-blur">
       <div class="mx-auto flex max-w-[1100px] items-center gap-3 px-4 py-3">
-        <span class="text-lg font-black tracking-tight text-[#e7eef5]">Anime<span class="text-[#3db4f2]">List</span></span>
-        <span class="hidden text-sm text-[#8ba0b5] sm:inline">追番清單</span>
+        <span class="text-lg font-black tracking-tight whitespace-nowrap text-[#e7eef5]">追番<span class="text-[#3db4f2]">清單</span></span>
         <input
           v-model="query"
           type="search"
-          placeholder="搜尋片名…"
+          placeholder="搜尋"
           autocomplete="off"
           class="ml-auto min-h-10 w-full max-w-[260px] rounded-md bg-[#151f2e] px-3 text-sm text-[#e7eef5] placeholder:text-[#5b728c] focus:outline-2 focus:outline-[#3db4f2]"
         />
