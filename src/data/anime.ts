@@ -66,7 +66,7 @@ export const animeList: AnimeItem[] = [
     "title": "JoJo黃金之風",
     "season": "補番",
     "rating": "夯爆了",
-    "cover": "https://image.tmdb.org/t/p/w500/https://image.tmdb.org/t/p/w500/291vNz7E7wreJRZFfcJy1zjWQPI.jpg",
+    "cover": "https://images.gamme.com.tw/kn/2018/97/19/npqYoqCYmKSkmA.jpg",
   },
   {
     "title": "不死不運",

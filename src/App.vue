@@ -20,7 +20,9 @@ function currentSeason(): string {
   const m = now.getMonth() + 1
   const q = m <= 3 ? 1 : m <= 6 ? 4 : m <= 9 ? 7 : 10
   const label = `${yy}年${q}月`
-  return seasons.includes(label) ? label : seasons[seasons.length - 1]
+  if (seasons.includes(label)) return label
+  const dated = seasons.filter((s) => s !== '補番')
+  return dated[dated.length - 1] ?? seasons[seasons.length - 1]
 }
 
 const query = ref('')
@@ -159,7 +161,7 @@ onBeforeUnmount(() => {
           type="search"
           placeholder="搜尋"
           autocomplete="off"
-          class="ml-auto min-h-10 w-full max-w-[260px] rounded-md bg-[#151f2e] px-3 text-sm text-[#e7eef5] placeholder:text-[#5b728c] focus:outline-2 focus:outline-[#3db4f2]"
+          class="ml-auto min-h-11 w-full max-w-[260px] rounded-md bg-[#151f2e] px-3 text-sm text-[#e7eef5] placeholder:text-[#8ba0b5] focus:outline-2 focus:outline-[#3db4f2]"
         />
       </div>
     </header>
@@ -176,10 +178,10 @@ onBeforeUnmount(() => {
             v-for="s in seasons"
             :key="s"
             type="button"
-            :data-active="seasonFilter === s"
+            :data-active="seasonFilter === s && !searching"
             :class="[
-              'min-h-9 shrink-0 rounded-md px-3 text-sm font-medium whitespace-nowrap',
-              seasonFilter === s ? 'bg-[#3db4f2] text-[#0b1622]' : 'bg-[#151f2e] text-[#8ba0b5] hover:text-[#e7eef5]',
+              'min-h-11 shrink-0 rounded-md px-3 text-sm font-medium whitespace-nowrap',
+              seasonFilter === s && !searching ? 'bg-[#3db4f2] text-[#0b1622]' : 'bg-[#151f2e] text-[#8ba0b5] hover:text-[#e7eef5]',
             ]"
             @click="seasonFilter = s; query = ''"
           >{{ s }}</button>
@@ -206,7 +208,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           :class="[
-            'min-h-8 rounded-md px-2.5 text-[13px] font-medium',
+            'min-h-10 rounded-md px-2.5 text-[13px] font-medium',
             ratingFilter === '' ? 'bg-[#e7eef5] text-[#0b1622]' : 'bg-[#151f2e] text-[#8ba0b5] hover:text-[#e7eef5]',
           ]"
           @click="ratingFilter = ''"
@@ -215,13 +217,14 @@ onBeforeUnmount(() => {
           v-for="s in stats"
           :key="s.rating"
           type="button"
+          :disabled="s.count === 0"
           :class="[
-            'flex min-h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium',
+            'flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium disabled:cursor-not-allowed disabled:opacity-40',
             ratingFilter === s.rating ? 'bg-[#e7eef5] text-[#0b1622]' : 'bg-[#151f2e] text-[#8ba0b5] hover:text-[#e7eef5]',
           ]"
           @click="toggleRating(s.rating)"
         >
-          <span :class="['inline-block h-2 w-2 rounded-full', ratingDot[s.rating]]" />
+          <span :class="['inline-block h-2 w-2 rounded-full ring-1 ring-black/40', ratingDot[s.rating]]" />
           {{ s.rating }} {{ s.count }}
         </button>
       </div>
@@ -265,7 +268,7 @@ onBeforeUnmount(() => {
         <h3 class="text-lg leading-snug font-bold text-[#e7eef5]">{{ selected.title }}</h3>
         <button
           type="button"
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0b1622] text-base text-[#8ba0b5]"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0b1622] text-base text-[#8ba0b5]"
           aria-label="關閉"
           @click="selected = null"
         >✕</button>
@@ -275,7 +278,7 @@ onBeforeUnmount(() => {
         referrerpolicy="no-referrer"
         :src="selected.cover"
         :alt="`${selected.title} 封面`"
-        class="mx-auto aspect-[2/3] w-full max-w-[300px] rounded-md object-cover"
+        class="mx-auto max-h-[55dvh] w-auto max-w-full rounded-md bg-[#0b1622] object-contain"
       />
       <div class="mt-4 flex items-center justify-between text-sm">
         <span class="text-[#8ba0b5]">{{ selected.season }}</span>

@@ -17,9 +17,9 @@ const ratingDot: Record<string, string> = {
 </script>
 
 <template>
-  <article class="group cursor-pointer transition-transform active:scale-[0.98]" @click="emit('select', props.item)">
+  <article class="group flex h-full cursor-pointer flex-col transition-transform active:scale-[0.98]" @click="emit('select', props.item)">
     <div class="relative aspect-[2/3] overflow-hidden rounded-md bg-[#151f2e] shadow-[0_2px_10px_rgba(0,0,0,0.35)]">
-      <div v-if="!loaded && !imgError" class="absolute inset-0 animate-pulse bg-[#151f2e]" />
+      <div v-if="!loaded && !imgError" class="absolute inset-0 animate-pulse bg-[#24344d]" />
       <img
         v-if="props.item.cover && !imgError"
         :src="props.item.cover"
@@ -44,10 +44,12 @@ const ratingDot: Record<string, string> = {
     <h3 class="mt-2 min-h-[2.5em] text-[13px] leading-snug font-medium text-[#e7eef5] group-hover:text-[#3db4f2] sm:text-sm">
       {{ props.item.title }}
     </h3>
-    <p class="mt-1 flex items-center gap-1.5 text-xs whitespace-nowrap text-[#8ba0b5]">
-      <span :class="['inline-block h-2 w-2 shrink-0 rounded-full', ratingDot[props.item.rating]]" />
-      {{ props.item.rating }}
-    </p>
-    <p class="mt-0.5 text-xs whitespace-nowrap text-[#5b728c]">{{ props.item.season }}</p>
+    <div class="mt-auto">
+      <p class="mt-1 flex items-center gap-1.5 text-xs whitespace-nowrap text-[#8ba0b5]">
+        <span :class="['inline-block h-2 w-2 shrink-0 rounded-full', ratingDot[props.item.rating]]" />
+        {{ props.item.rating }}
+      </p>
+      <p class="mt-0.5 text-xs whitespace-nowrap text-[#5b728c]">{{ props.item.season }}</p>
+    </div>
   </article>
 </template>
