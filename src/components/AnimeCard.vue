@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import type { AnimeItem } from '../data/anime'
 
-const props = defineProps<{ item: AnimeItem }>()
+const props = defineProps<{ item: AnimeItem; eager?: boolean }>()
 const emit = defineEmits<{ select: [item: AnimeItem] }>()
 
 const loaded = ref(false)
@@ -17,14 +17,15 @@ const ratingDot: Record<string, string> = {
 </script>
 
 <template>
-  <article class="group cursor-pointer" @click="emit('select', props.item)">
+  <article class="group cursor-pointer transition-transform active:scale-[0.98]" @click="emit('select', props.item)">
     <div class="relative aspect-[2/3] overflow-hidden rounded-md bg-[#151f2e] shadow-[0_2px_10px_rgba(0,0,0,0.35)]">
       <div v-if="!loaded && !imgError" class="absolute inset-0 animate-pulse bg-[#151f2e]" />
       <img
         v-if="props.item.cover && !imgError"
         :src="props.item.cover"
         :alt="`${props.item.title} 封面`"
-        loading="lazy"
+        :loading="props.eager ? 'eager' : 'lazy'"
+        :fetchpriority="props.eager ? 'high' : 'auto'"
         :class="[
           'h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]',
           loaded ? 'opacity-100' : 'opacity-0',

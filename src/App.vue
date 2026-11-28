@@ -51,6 +51,21 @@ function centerActiveSeason(instant = false) {
 
 watch(seasonFilter, () => nextTick(centerActiveSeason))
 
+watch([seasonFilter, ratingFilter], () => window.scrollTo({ top: 0, behavior: 'smooth' }))
+
+watch(selected, (v) => {
+  document.body.style.overflow = v ? 'hidden' : ''
+})
+
+const selectedIndex = computed(() =>
+  selected.value ? filtered.value.findIndex((x) => x.season === selected.value!.season && x.title === selected.value!.title) : -1,
+)
+
+function stepSelected(dir: number) {
+  const i = selectedIndex.value + dir
+  if (i >= 0 && i < filtered.value.length) selected.value = filtered.value[i]
+}
+
 const ratingDot: Record<string, string> = {
   '夯爆了': 'bg-[#f97316]',
   '頂級': 'bg-[#facc15]',
@@ -97,11 +112,14 @@ function onScroll() {
 
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') selected.value = null
+  if (selected.value && e.key === 'ArrowLeft') stepSelected(-1)
+  if (selected.value && e.key === 'ArrowRight') stepSelected(1)
 }
 
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKey)
+  window.addEventListener('resize', updateSeasonNav)
   nextTick(() => {
     centerActiveSeason(true)
     updateSeasonNav()
@@ -110,6 +128,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKey)
+  window.removeEventListener('resize', updateSeasonNav)
+  document.body.style.overflow = ''
 })
 </script>
 
@@ -145,7 +165,7 @@ onBeforeUnmount(() => {
               'min-h-9 shrink-0 rounded-md px-3 text-sm font-medium whitespace-nowrap',
               seasonFilter === s ? 'bg-[#3db4f2] text-[#0b1622]' : 'bg-[#151f2e] text-[#8ba0b5] hover:text-[#e7eef5]',
             ]"
-            @click="seasonFilter = s"
+            @click="seasonFilter = s; query = ''"
           >{{ s }}</button>
         </nav>
         <div v-if="canScrollLeft" class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#0b1622] to-transparent" />
@@ -196,7 +216,7 @@ onBeforeUnmount(() => {
       </div>
 
       <main class="mb-10 grid grid-cols-3 gap-x-3 gap-y-5 min-[700px]:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] min-[700px]:gap-x-4">
-        <AnimeCard v-for="item in filtered" :key="`${item.season}-${item.title}`" :item="item" @select="selected = $event" />
+        <AnimeCard v-for="(item, i) in filtered" :key="`${item.season}-${item.title}`" :item="item" :eager="i < 6" @select="selected = $event" />
         <div v-if="filtered.length === 0" class="col-span-full py-10 text-center">
           <p class="text-[#8ba0b5]">沒有符合的項目。</p>
           <button
@@ -246,6 +266,20 @@ onBeforeUnmount(() => {
           <span :class="['inline-block h-2 w-2 rounded-full', ratingDot[selected.rating]]" />
           {{ selected.rating }}
         </span>
+      </div>
+      <div class="mt-4 flex gap-2">
+        <button
+          type="button"
+          class="flex-1 rounded-md bg-[#0b1622] py-2.5 text-sm font-medium text-[#e7eef5] disabled:opacity-35"
+          :disabled="selectedIndex <= 0"
+          @click="stepSelected(-1)"
+        >‹ 上一部</button>
+        <button
+          type="button"
+          class="flex-1 rounded-md bg-[#0b1622] py-2.5 text-sm font-medium text-[#e7eef5] disabled:opacity-35"
+          :disabled="selectedIndex < 0 || selectedIndex >= filtered.length - 1"
+          @click="stepSelected(1)"
+        >下一部 ›</button>
       </div>
       <a
         :href="`https://www.google.com/search?q=${encodeURIComponent(selected.title)}`"
