@@ -1,5 +1,7 @@
 # Anime 追番清單
 
+線上查閱：https://souirtommer.github.io/anime-list/
+
 2024–2026 新番追番清單網站，每部動畫附封面圖、季度與評級，可搜尋與篩選查閱，支援手機瀏覽。
 
 ## Tech stack
