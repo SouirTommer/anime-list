@@ -3,7 +3,9 @@ import { ref } from 'vue'
 import type { AnimeItem } from '../data/anime'
 
 const props = defineProps<{ item: AnimeItem }>()
+const emit = defineEmits<{ select: [item: AnimeItem] }>()
 
+const loaded = ref(false)
 const imgError = ref(false)
 
 const ratingClass: Record<string, string> = {
@@ -15,18 +17,23 @@ const ratingClass: Record<string, string> = {
 </script>
 
 <template>
-  <article class="flex flex-col overflow-hidden rounded-2xl border border-[#2b333f] bg-[#1c222a]">
+  <article
+    class="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#2b333f] bg-[#1c222a] transition-transform active:scale-[0.98]"
+    @click="emit('select', props.item)"
+  >
     <div class="relative aspect-[2/3] overflow-hidden bg-[#2b333f]">
+      <div v-if="!loaded && !imgError" class="absolute inset-0 animate-pulse bg-[#2b333f]" />
       <img
         v-if="props.item.cover && !imgError"
         :src="props.item.cover"
         :alt="`${props.item.title} 封面`"
         loading="lazy"
-        class="h-full w-full object-cover"
+        :class="['h-full w-full object-cover transition-opacity duration-500', loaded ? 'opacity-100' : 'opacity-0']"
+        @load="loaded = true"
         @error="imgError = true"
       />
       <div
-        v-else
+        v-else-if="imgError || !props.item.cover"
         class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#355070] to-[#1c222a] p-3 text-center text-[17px] leading-snug font-extrabold"
       >
         {{ props.item.title }}
@@ -40,13 +47,6 @@ const ratingClass: Record<string, string> = {
           {{ props.item.rating }}
         </span>
       </div>
-      <a
-        v-if="props.item.source"
-        :href="props.item.source"
-        target="_blank"
-        rel="noopener"
-        class="text-xs text-[#7fb3ff] hover:underline"
-      >封面來源</a>
     </div>
   </article>
 </template>
