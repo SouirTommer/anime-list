@@ -53,9 +53,23 @@ watch(seasonFilter, () => nextTick(centerActiveSeason))
 
 watch([seasonFilter, ratingFilter], () => window.scrollTo({ top: 0, behavior: 'smooth' }))
 
-watch(selected, (v) => {
+let closedByPopstate = false
+
+watch(selected, (v, old) => {
   document.body.style.overflow = v ? 'hidden' : ''
+  if (v && !old) history.pushState({ modal: true }, '')
+  if (!v && old) {
+    if (closedByPopstate) closedByPopstate = false
+    else history.back()
+  }
 })
+
+function onPopState() {
+  if (selected.value) {
+    closedByPopstate = true
+    selected.value = null
+  }
+}
 
 const selectedIndex = computed(() =>
   selected.value ? filtered.value.findIndex((x) => x.season === selected.value!.season && x.title === selected.value!.title) : -1,
@@ -120,6 +134,7 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKey)
   window.addEventListener('resize', updateSeasonNav)
+  window.addEventListener('popstate', onPopState)
   nextTick(() => {
     centerActiveSeason(true)
     updateSeasonNav()
@@ -129,6 +144,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('resize', updateSeasonNav)
+  window.removeEventListener('popstate', onPopState)
   document.body.style.overflow = ''
 })
 </script>
