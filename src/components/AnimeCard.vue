@@ -12,17 +12,17 @@ const ratingClass: Record<string, string> = {
   '夯爆了': 'bg-[#ff9900] text-black',
   '頂級': 'bg-[#ffe600] text-black',
   '人上人': 'bg-white text-black',
-  'NPC': 'bg-[#3a424e] text-[#d7dee6]',
+  'NPC': 'bg-[#d8d2c4] text-[#5a5546]',
 }
 </script>
 
 <template>
   <article
-    class="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#2b333f] bg-[#1c222a] transition-transform active:scale-[0.98]"
+    class="flex cursor-pointer flex-col border-[1.5px] border-[#1a1a1a] bg-white shadow-[4px_4px_0_#1a1a1a] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#1a1a1a]"
     @click="emit('select', props.item)"
   >
-    <div class="relative aspect-[2/3] overflow-hidden bg-[#2b333f]">
-      <div v-if="!loaded && !imgError" class="absolute inset-0 animate-pulse bg-[#2b333f]" />
+    <div class="relative aspect-[2/3] overflow-hidden border-b-[1.5px] border-[#1a1a1a] bg-[#e9e2d2]">
+      <div v-if="!loaded && !imgError" class="absolute inset-0 animate-pulse bg-[#e9e2d2]" />
       <img
         v-if="props.item.cover && !imgError"
         :src="props.item.cover"
@@ -34,19 +34,20 @@ const ratingClass: Record<string, string> = {
       />
       <div
         v-else-if="imgError || !props.item.cover"
-        class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#355070] to-[#1c222a] p-3 text-center text-[17px] leading-snug font-extrabold"
+        class="font-serif-tc absolute inset-0 flex items-center justify-center bg-[#1a1a1a] p-3 text-center text-[17px] leading-snug font-black text-[#f6f1e7]"
       >
         {{ props.item.title }}
       </div>
+      <span
+        :class="[
+          'absolute right-2 bottom-2 -rotate-3 border-[1.5px] border-[#1a1a1a] px-2 py-0.5 text-[13px] font-black',
+          ratingClass[props.item.rating],
+        ]"
+      >{{ props.item.rating }}</span>
     </div>
-    <div class="flex flex-col gap-2 p-3">
+    <div class="p-3">
       <h3 class="min-h-[2.6em] text-sm leading-snug font-bold sm:text-[15px]">{{ props.item.title }}</h3>
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[13px] text-[#aeb8c2]">{{ props.item.season }}</span>
-        <span :class="['rounded-full px-2.5 py-0.5 text-[13px] font-bold', ratingClass[props.item.rating]]">
-          {{ props.item.rating }}
-        </span>
-      </div>
+      <p class="mt-1 text-[13px] text-[#6b6552]">{{ props.item.season }}</p>
     </div>
   </article>
 </template>

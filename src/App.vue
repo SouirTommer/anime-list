@@ -7,18 +7,27 @@ const ratingOrder: Record<Rating, number> = { '夯爆了': 0, '頂級': 1, '人�
 const ratings = Object.keys(ratingOrder) as Rating[]
 const seasons = [...new Set(animeList.map((x) => x.season))]
 
+function currentSeason(): string {
+  const now = new Date()
+  const yy = String(now.getFullYear()).slice(-2)
+  const m = now.getMonth() + 1
+  const q = m <= 3 ? 1 : m <= 6 ? 4 : m <= 9 ? 7 : 10
+  const label = `${yy}年${q}月`
+  return seasons.includes(label) ? label : seasons[seasons.length - 1]
+}
+
 const query = ref('')
-const seasonFilter = ref('')
+const seasonFilter = ref(currentSeason())
 const ratingFilter = ref('')
-const sortBy = ref<'season' | 'rating' | 'title'>('season')
+const sortBy = ref<'rating' | 'title'>('rating')
 const selected = ref<AnimeItem | null>(null)
 const showTop = ref(false)
 
 const ratingChipClass: Record<string, string> = {
-  '夯爆了': 'bg-[#ff9900] text-black border-[#ff9900]',
-  '頂級': 'bg-[#ffe600] text-black border-[#ffe600]',
-  '人上人': 'bg-white text-black border-white',
-  'NPC': 'bg-[#3a424e] text-[#d7dee6] border-[#3a424e]',
+  '夯爆了': 'bg-[#ff9900] text-black',
+  '頂級': 'bg-[#ffe600] text-black',
+  '人上人': 'bg-white text-black',
+  'NPC': 'bg-[#d8d2c4] text-[#5a5546]',
 }
 
 const stats = computed(() => {
@@ -32,31 +41,16 @@ const filtered = computed(() => {
   const list = animeList.filter(
     (x) =>
       (!q || x.title.includes(q)) &&
-      (!seasonFilter.value || x.season === seasonFilter.value) &&
+      x.season === seasonFilter.value &&
       (!ratingFilter.value || x.rating === ratingFilter.value),
   )
   const sorted = [...list]
-  if (sortBy.value === 'rating') {
-    sorted.sort((a, b) => ratingOrder[a.rating] - ratingOrder[b.rating] || a.title.localeCompare(b.title, 'zh-Hant'))
-  } else if (sortBy.value === 'title') {
+  if (sortBy.value === 'title') {
     sorted.sort((a, b) => a.title.localeCompare(b.title, 'zh-Hant'))
   } else {
-    sorted.sort(
-      (a, b) => seasons.indexOf(a.season) - seasons.indexOf(b.season) || ratingOrder[a.rating] - ratingOrder[b.rating],
-    )
+    sorted.sort((a, b) => ratingOrder[a.rating] - ratingOrder[b.rating] || a.title.localeCompare(b.title, 'zh-Hant'))
   }
   return sorted
-})
-
-const grouped = computed(() => {
-  if (sortBy.value !== 'season') return null
-  const groups: { season: string; items: AnimeItem[] }[] = []
-  for (const item of filtered.value) {
-    const last = groups[groups.length - 1]
-    if (last && last.season === item.season) last.items.push(item)
-    else groups.push({ season: item.season, items: [item] })
-  }
-  return groups
 })
 
 function toggleRating(r: string) {
@@ -87,95 +81,77 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="mx-auto max-w-[1200px] px-3 sm:px-4">
-    <header class="pt-5 pb-2 sm:pt-7">
-      <h1 class="text-[26px] font-extrabold sm:text-[32px]">Anime 追番清單</h1>
-      <p class="mt-2 text-[#aeb8c2]">2024–2026 新番 · 附封面圖查閱 · 資料來源：Google 試算表「Anime」</p>
-      <p class="mt-2 text-[13px] text-[#8b96a3]">評級跟試算表底色：橙＝夯爆了、黃＝頂級、粗體＝人上人、其餘＝NPC。撳卡可放大睇詳情。</p>
+    <header class="border-t-4 border-[#c73e1d] pt-5 pb-2 sm:pt-7">
+      <p class="text-[12px] font-bold tracking-[0.3em] text-[#c73e1d]">2024–2026 新番</p>
+      <h1 class="font-serif-tc mt-1 text-[34px] leading-tight font-black sm:text-[44px]">追番清單</h1>
+      <p class="mt-2 text-[#6b6552]">資料來源：Google 試算表「Anime」· 評級跟試算表底色：橙＝夯爆了、黃＝頂級、粗體＝人上人、其餘＝NPC。撳卡可放大睇詳情。</p>
     </header>
 
-    <section class="sticky top-0 z-20 -mx-3 bg-[#111418]/95 px-3 py-3 backdrop-blur sm:-mx-4 sm:px-4">
+    <section class="sticky top-0 z-20 -mx-3 border-b-[1.5px] border-[#1a1a1a] bg-[#f6f1e7]/95 px-3 py-3 backdrop-blur sm:-mx-4 sm:px-4">
       <div class="flex gap-2">
         <input
           v-model="query"
           type="search"
-          placeholder="搜尋片名…"
+          placeholder="搜尋本季片名…"
           autocomplete="off"
-          class="min-h-11 min-w-0 flex-1 rounded-[10px] border border-[#2b333f] bg-[#1c222a] px-3 text-[15px] text-[#eef1f4]"
+          class="min-h-11 min-w-0 flex-1 border-[1.5px] border-[#1a1a1a] bg-white px-3 text-[15px] text-[#1a1a1a] placeholder:text-[#9a927c]"
         />
         <select
           v-model="sortBy"
-          class="min-h-11 shrink-0 rounded-[10px] border border-[#2b333f] bg-[#1c222a] px-2 text-[15px] text-[#eef1f4]"
+          class="min-h-11 shrink-0 border-[1.5px] border-[#1a1a1a] bg-white px-2 text-[15px] text-[#1a1a1a]"
           aria-label="排序"
         >
-          <option value="season">季度</option>
           <option value="rating">評級</option>
           <option value="title">片名</option>
         </select>
       </div>
 
-      <div class="mt-2 flex flex-wrap gap-1.5">
-        <button
-          type="button"
-          :class="[
-            'min-h-9 rounded-full border px-3 text-[13px] font-bold',
-            ratingFilter === '' ? 'border-[#eef1f4] bg-[#eef1f4] text-black' : 'border-[#2b333f] bg-[#1c222a] text-[#aeb8c2]',
-          ]"
-          @click="ratingFilter = ''"
-        >全部 {{ animeList.length }}</button>
-        <button
-          v-for="s in stats"
-          :key="s.rating"
-          type="button"
-          :class="[
-            'min-h-9 rounded-full border px-3 text-[13px] font-bold',
-            ratingFilter === s.rating ? ratingChipClass[s.rating] : 'border-[#2b333f] bg-[#1c222a] text-[#aeb8c2]',
-          ]"
-          @click="toggleRating(s.rating)"
-        >{{ s.rating }} {{ s.count }}</button>
-      </div>
-
       <div class="mt-2 flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button
-          type="button"
-          :class="[
-            'min-h-9 shrink-0 rounded-full border px-3 text-[13px] font-semibold',
-            seasonFilter === '' ? 'border-[#7fb3ff] bg-[#7fb3ff] text-black' : 'border-[#2b333f] bg-[#1c222a] text-[#aeb8c2]',
-          ]"
-          @click="seasonFilter = ''"
-        >全部季度</button>
         <button
           v-for="s in seasons"
           :key="s"
           type="button"
           :class="[
-            'min-h-9 shrink-0 rounded-full border px-3 text-[13px] font-semibold',
-            seasonFilter === s ? 'border-[#7fb3ff] bg-[#7fb3ff] text-black' : 'border-[#2b333f] bg-[#1c222a] text-[#aeb8c2]',
+            'min-h-9 shrink-0 border-[1.5px] border-[#1a1a1a] px-3 text-[13px] font-bold',
+            seasonFilter === s ? 'bg-[#1a1a1a] text-[#f6f1e7]' : 'bg-white text-[#1a1a1a]',
           ]"
-          @click="seasonFilter = seasonFilter === s ? '' : s"
+          @click="seasonFilter = s"
         >{{ s }}</button>
+      </div>
+
+      <div class="mt-1.5 flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          :class="[
+            'min-h-9 border-[1.5px] border-[#1a1a1a] px-3 text-[13px] font-bold',
+            ratingFilter === '' ? 'bg-[#c73e1d] text-white' : 'bg-white text-[#1a1a1a]',
+          ]"
+          @click="ratingFilter = ''"
+        >全部評級</button>
+        <button
+          v-for="s in stats"
+          :key="s.rating"
+          type="button"
+          :class="[
+            'min-h-9 border-[1.5px] border-[#1a1a1a] px-3 text-[13px] font-bold',
+            ratingFilter === s.rating ? ratingChipClass[s.rating] : 'bg-white text-[#1a1a1a]',
+          ]"
+          @click="toggleRating(s.rating)"
+        >{{ s.rating }} {{ s.count }}</button>
       </div>
     </section>
 
-    <p class="mt-1 text-[#aeb8c2]">顯示 {{ filtered.length }} / {{ animeList.length }} 項</p>
+    <div class="mt-5 mb-3 flex items-baseline gap-3 border-b-2 border-[#1a1a1a] pb-2">
+      <h2 class="font-serif-tc text-[26px] font-black">{{ seasonFilter }}</h2>
+      <span class="text-sm text-[#6b6552]">{{ filtered.length }} 項</span>
+    </div>
 
-    <main class="mt-3 mb-10">
-      <template v-if="grouped">
-        <section v-for="g in grouped" :key="g.season" class="mb-6">
-          <h2 class="mb-2 flex items-baseline gap-2 text-lg font-extrabold">
-            {{ g.season }} <span class="text-sm font-normal text-[#8b96a3]">{{ g.items.length }} 項</span>
-          </h2>
-          <div class="grid grid-cols-2 gap-2.5 min-[700px]:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] min-[700px]:gap-3.5">
-            <AnimeCard v-for="item in g.items" :key="`${item.season}-${item.title}`" :item="item" @select="selected = $event" />
-          </div>
-        </section>
-      </template>
-      <div v-else class="grid grid-cols-2 gap-2.5 min-[700px]:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] min-[700px]:gap-3.5">
-        <AnimeCard v-for="item in filtered" :key="`${item.season}-${item.title}`" :item="item" @select="selected = $event" />
-      </div>
-      <p v-if="filtered.length === 0" class="py-10 text-center text-[#aeb8c2]">沒有符合的項目。</p>
+    <main class="mb-10 grid grid-cols-2 gap-3 min-[700px]:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] min-[700px]:gap-4">
+      <AnimeCard v-for="item in filtered" :key="`${item.season}-${item.title}`" :item="item" @select="selected = $event" />
+      <p v-if="filtered.length === 0" class="col-span-full py-10 text-center text-[#6b6552]">本季沒有符合的項目。</p>
     </main>
 
-    <footer class="pb-8 text-[13px] text-[#8b96a3]">
+    <footer class="border-t-[1.5px] border-[#1a1a1a] pt-3 pb-8 text-[13px] text-[#6b6552]">
       <p>封面圖來自公開來源，版權屬原權利人；如有失效會自動顯示文字封面。Vue 3 + Vite + TypeScript + Tailwind CSS，經 GitHub Actions 部署至 GitHub Pages。</p>
     </footer>
   </div>
@@ -183,22 +159,22 @@ onBeforeUnmount(() => {
   <button
     v-if="showTop"
     type="button"
-    class="fixed right-4 bottom-5 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-[#eef1f4] text-lg font-bold text-black shadow-lg"
+    class="fixed right-4 bottom-5 z-30 flex h-11 w-11 items-center justify-center border-[1.5px] border-[#1a1a1a] bg-[#c73e1d] text-lg font-black text-white shadow-[3px_3px_0_#1a1a1a]"
     aria-label="回到頂部"
     @click="scrollTop"
   >↑</button>
 
   <div
     v-if="selected"
-    class="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
+    class="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
     @click.self="selected = null"
   >
-    <div class="max-h-[92dvh] w-full max-w-[420px] overflow-y-auto rounded-t-3xl bg-[#1c222a] p-4 sm:rounded-3xl">
+    <div class="max-h-[92dvh] w-full max-w-[420px] overflow-y-auto border-[1.5px] border-[#1a1a1a] bg-[#f6f1e7] p-4 shadow-[6px_6px_0_#1a1a1a]">
       <div class="mb-3 flex items-start justify-between gap-3">
-        <h3 class="text-lg leading-snug font-extrabold">{{ selected.title }}</h3>
+        <h3 class="font-serif-tc text-xl leading-snug font-black">{{ selected.title }}</h3>
         <button
           type="button"
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2b333f] text-base"
+          class="flex h-9 w-9 shrink-0 items-center justify-center border-[1.5px] border-[#1a1a1a] bg-white text-base font-bold"
           aria-label="關閉"
           @click="selected = null"
         >✕</button>
@@ -207,18 +183,18 @@ onBeforeUnmount(() => {
         v-if="selected.cover"
         :src="selected.cover"
         :alt="`${selected.title} 封面`"
-        class="mx-auto aspect-[2/3] w-full max-w-[300px] rounded-2xl object-cover"
+        class="mx-auto aspect-[2/3] w-full max-w-[300px] border-[1.5px] border-[#1a1a1a] object-cover"
       />
       <div class="mt-4 flex items-center justify-between">
-        <span class="text-[#aeb8c2]">{{ selected.season }}</span>
-        <span :class="['rounded-full px-3 py-1 text-sm font-bold', ratingChipClass[selected.rating]]">{{ selected.rating }}</span>
+        <span class="font-bold text-[#6b6552]">{{ selected.season }}</span>
+        <span :class="['-rotate-2 border-[1.5px] border-[#1a1a1a] px-3 py-1 text-sm font-black', ratingChipClass[selected.rating]]">{{ selected.rating }}</span>
       </div>
       <a
         v-if="selected.source"
         :href="selected.source"
         target="_blank"
         rel="noopener"
-        class="mt-4 block rounded-[10px] bg-[#2b333f] py-3 text-center text-[15px] font-semibold text-[#7fb3ff]"
+        class="mt-4 block border-[1.5px] border-[#1a1a1a] bg-[#1a1a1a] py-3 text-center text-[15px] font-bold text-[#f6f1e7]"
       >封面來源</a>
     </div>
   </div>
