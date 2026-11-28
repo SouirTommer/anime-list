@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AnimeCard from './components/AnimeCard.vue'
 import { animeList, type AnimeItem, type Rating } from './data/anime'
 
@@ -28,6 +28,28 @@ const seasonFilter = ref(currentSeason())
 const ratingFilter = ref('')
 const selected = ref<AnimeItem | null>(null)
 const showTop = ref(false)
+const seasonNav = ref<HTMLElement | null>(null)
+const canScrollLeft = ref(false)
+const canScrollRight = ref(false)
+
+function updateSeasonNav() {
+  const el = seasonNav.value
+  if (!el) return
+  canScrollLeft.value = el.scrollLeft > 4
+  canScrollRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+}
+
+function scrollSeasons(dir: number) {
+  seasonNav.value?.scrollBy({ left: dir * 220, behavior: 'smooth' })
+}
+
+function centerActiveSeason() {
+  const el = seasonNav.value
+  const active = el?.querySelector<HTMLElement>('[data-active="true"]')
+  active?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+}
+
+watch(seasonFilter, () => nextTick(centerActiveSeason))
 
 const ratingDot: Record<string, string> = {
   '夯爆了': 'bg-[#f97316]',
@@ -74,6 +96,10 @@ function onKey(e: KeyboardEvent) {
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKey)
+  nextTick(() => {
+    centerActiveSeason()
+    updateSeasonNav()
+  })
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
@@ -98,18 +124,42 @@ onBeforeUnmount(() => {
     </header>
 
     <div class="mx-auto max-w-[1100px] px-4">
-      <nav class="mt-4 flex gap-1 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="季度">
+      <div class="relative mt-4">
+        <nav
+          ref="seasonNav"
+          class="flex gap-1 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          aria-label="季度"
+          @scroll="updateSeasonNav"
+        >
+          <button
+            v-for="s in seasons"
+            :key="s"
+            type="button"
+            :data-active="seasonFilter === s"
+            :class="[
+              'min-h-9 shrink-0 rounded-md px-3 text-sm font-medium whitespace-nowrap',
+              seasonFilter === s ? 'bg-[#3db4f2] text-[#0b1622]' : 'bg-[#151f2e] text-[#8ba0b5] hover:text-[#e7eef5]',
+            ]"
+            @click="seasonFilter = s"
+          >{{ s }}</button>
+        </nav>
+        <div v-if="canScrollLeft" class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#0b1622] to-transparent" />
+        <div v-if="canScrollRight" class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#0b1622] to-transparent" />
         <button
-          v-for="s in seasons"
-          :key="s"
+          v-if="canScrollLeft"
           type="button"
-          :class="[
-            'min-h-9 shrink-0 rounded-md px-3 text-sm font-medium whitespace-nowrap',
-            seasonFilter === s ? 'bg-[#3db4f2] text-[#0b1622]' : 'bg-[#151f2e] text-[#8ba0b5] hover:text-[#e7eef5]',
-          ]"
-          @click="seasonFilter = s"
-        >{{ s }}</button>
-      </nav>
+          class="absolute top-1/2 left-0 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[#151f2e] text-sm text-[#e7eef5] shadow"
+          aria-label="向左捲動季度"
+          @click="scrollSeasons(-1)"
+        >‹</button>
+        <button
+          v-if="canScrollRight"
+          type="button"
+          class="absolute top-1/2 right-0 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[#151f2e] text-sm text-[#e7eef5] shadow"
+          aria-label="向右捲動季度"
+          @click="scrollSeasons(1)"
+        >›</button>
+      </div>
 
       <div class="mt-3 flex flex-wrap items-center gap-1.5">
         <button
