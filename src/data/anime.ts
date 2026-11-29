@@ -581,7 +581,7 @@ export const animeList: AnimeItem[] = [
   {
     "title": "躲在超市後門抽菸的兩人",
     "season": "26年7月",
-    "rating": "NPC",
+    "rating": "人上人",
     "cover": "https://image.tmdb.org/t/p/w300/eHz8ZXMeqUOtZXhJTQcuWMMGqEb.jpg",
   },
   {
