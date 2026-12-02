@@ -357,6 +357,12 @@ export const animeList: AnimeItem[] = [
     "cover": "https://image.tmdb.org/t/p/original/wyNF7ZhfyOihNwLponoegKK7xQQ.jpg",
   },
   {
+    "title": "暗部共生少女",
+    "season": "26年10月",
+    "rating": "夯爆了",
+    "cover": "https://www.e-muse.com/wp-content/uploads/2026/09/%E6%9A%97%E9%83%A8%E5%85%B1%E7%94%9F%E5%B0%91%E5%A5%B3_%E7%B9%81.jpg"
+  },
+  {
     "title": "學生會也有洞！",
     "season": "26年10月",
     "rating": "夯爆了",
